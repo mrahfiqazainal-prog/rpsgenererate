@@ -17,7 +17,7 @@ export default async function handler(req, res) {
         "Content-Type": "application/json",
         "Authorization": `Bearer ${apiKey}`
       },
-      body: JSON.stringify({ model, temperature, messages })
+      body: JSON.stringify({ model: model || 'gpt-6.2-sol', temperature, messages })
     });
 
     const text = await upstream.text();
