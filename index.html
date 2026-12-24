@@ -8,9 +8,11 @@
 const $=id=>document.getElementById(id);
 const fields=[['pw','Kata sandi aplikasi','password'],['mk','Mata Kuliah'],['kode','Kode Mata Kuliah'],['sks','Bobot (SKS)'],['smt','Semester'],['tgl','Tanggal Penyusunan'],['dosen','Dosen Pengembang RPS'],['koor','Koordinator Rumpun Ilmu'],['gkm','Gugus Kendali Mutu'],['kaprodi','Ketua Program Studi'],['cpl','CPL (satu per baris, contoh: CPL 9: Mampu ...)','area'],['cpmk','CPMK (satu per baris)','area'],['sub','Sub-CPMK (satu per baris)','area']];
 $('f').innerHTML=fields.map(([i,l,t])=>`<label for="${i}">${l}</label>`+(t=='area'?`<textarea id="${i}"></textarea>`:`<input id="${i}" type="${t||'text'}">`)).join('');
-async function api(body){
+async function api(body,n=0){
   const r=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:$('pw').value,...body})});
-  const t=await r.text();if(!r.ok)throw Error(r.status+': '+t.slice(0,200));return JSON.parse(t);
+  const t=await r.text();
+  if(r.status==429&&n<3){const d=20*(n+1);$('s').textContent='Server AI sibuk, mencoba lagi dalam '+d+' detik...';await new Promise(k=>setTimeout(k,d*1000));return api(body,n+1)}
+  if(!r.ok)throw Error(r.status+': '+t.slice(0,200));return JSON.parse(t);
 }
 async function ask(prompt){
   const d=await api({prompt,model:$('model').value});
