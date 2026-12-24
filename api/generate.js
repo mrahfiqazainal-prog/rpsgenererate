@@ -1,76 +1,18 @@
 export default async function handler(req, res) {
-  if (req.method !== "POST") {
-    return res.status(405).json({ error: "Method not allowed" });
-  }
-
+  const { TOKENIZER_API_KEY: key, APP_PASSWORD: pass, TOKENIZER_MODEL } = process.env;
+  if (req.method !== 'POST') return res.status(405).json({ error: 'Gunakan POST' });
+  if (!key || !pass) return res.status(500).json({ error: 'Environment variable belum diisi di Vercel' });
+  const { password, prompt, model, list } = req.body || {};
+  if (password !== pass) return res.status(401).json({ error: 'Kata sandi salah' });
+  const base = 'https://tokenizer.id/v1';
+  const headers = { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' };
   try {
-    const { targetUrl, apiKey, model, temperature = 0.4, messages } = req.body || {};
-    const endpoint = targetUrl || "https://tokenizer.id/v1/chat/completions";
-
-    if (!apiKey) {
-      return res.status(400).json({ error: "API key is required" });
-    }
-
-    const candidates = [model, "gpt-6.1-sol", "gpt-6-sol"].filter(
-      (m, idx, arr) => m && arr.indexOf(m) === idx
-    );
-    if (candidates.length === 0) candidates.push("gpt-6.2-sol");
-
-    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-
-    let lastStatus = 500;
-    let lastText = "";
-
-    for (let mIdx = 0; mIdx < candidates.length; mIdx++) {
-      const currentModel = candidates[mIdx];
-
-      for (let attempt = 0; attempt <= 2; attempt++) {
-        const upstream = await fetch(endpoint, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${apiKey}`
-          },
-          body: JSON.stringify({
-            model: currentModel,
-            temperature,
-            messages
-          })
-        });
-
-        const text = await upstream.text();
-        lastStatus = upstream.status;
-        lastText = text;
-
-        if (upstream.ok) {
-          res.status(200);
-          res.setHeader("Content-Type", "application/json");
-          return res.send(text);
-        }
-
-        const isRateLimit =
-          upstream.status === 429 || /rate_limit|rate limit/i.test(text);
-
-        if (isRateLimit && attempt < 2) {
-          await sleep((attempt + 1) * 2500);
-          continue;
-        }
-
-        if (isRateLimit && mIdx < candidates.length - 1) {
-          await sleep(1500);
-          break;
-        }
-
-        res.status(upstream.status);
-        res.setHeader("Content-Type", "application/json");
-        return res.send(text);
-      }
-    }
-
-    res.status(lastStatus || 429);
-    res.setHeader("Content-Type", "application/json");
-    return res.send(lastText || '{"error":{"message":"upstream provider rate limit exceeded","type":"rate_limit_error"}}');
-  } catch (err) {
-    return res.status(500).json({ error: err.message || "Proxy error" });
-  }
+    const r = await fetch(base + (list ? '/models' : '/chat/completions'), list ? { headers } : {
+      method: 'POST', headers,
+      body: JSON.stringify({ model: model || TOKENIZER_MODEL, temperature: 0.4, max_tokens: 6000,
+        messages: [{ role: 'system', content: 'Anda ahli kurikulum OBE. Jawab HANYA JSON valid, bahasa Indonesia.' },
+                   { role: 'user', content: prompt }] })
+    });
+    res.status(r.status).send(await r.text());
+  } catch (e) { res.status(502).json({ error: e.message }); }
 }
