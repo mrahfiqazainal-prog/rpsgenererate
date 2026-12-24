@@ -329,7 +329,8 @@
       document.getElementById("api_url").value = localStorage.getItem("rps_api_url") || "https://tokenizer.id/v1";
       document.getElementById("api_key").value = localStorage.getItem("rps_api_key") || "tz_aUV55MPf2OCN-EnF54ZTKqyi-CF3eZRD";
       document.getElementById("api_model").value = localStorage.getItem("rps_api_model") || "gpt-6.2-sol";
-      document.getElementById("api_use_proxy").checked = localStorage.getItem("rps_use_proxy") === "true";
+      const savedProxy = localStorage.getItem("rps_use_proxy");
+      document.getElementById("api_use_proxy").checked = savedProxy === null ? true : savedProxy === "true";
       document.getElementById("settings_modal").classList.remove("hidden");
       document.getElementById("settings_modal").classList.add("flex");
     }
@@ -355,7 +356,8 @@
     }
 
     async function generateRPS() {
-      const useProxy = localStorage.getItem("rps_use_proxy") === "true";
+      const savedProxy = localStorage.getItem("rps_use_proxy");
+      const useProxy = savedProxy === null ? true : savedProxy === "true";
       const rawUrl = localStorage.getItem("rps_api_url") || "https://tokenizer.id/v1";
       const apiUrl = useProxy ? "/api/generate" : buildChatCompletionsUrl(rawUrl);
       const apiKey = localStorage.getItem("rps_api_key") || "tz_aUV55MPf2OCN-EnF54ZTKqyi-CF3eZRD";
@@ -422,7 +424,7 @@ Wajib kembalikan output HANYA berupa objek JSON valid (tanpa markdown code block
 Aturan wajib:
 - rencana_mingguan harus tepat 16 baris (mg 1 sampai 16).
 - Minggu 8 adalah UTS (bobot 30%) dan Minggu 16 adalah UAS (bobot 30%). Total bobot seluruh 16 minggu = 100%.
-- Gunakan Bahasa Indonesia akademik yang rapi.`;
+- Gunakan Bahasa Indonesia akademik yang ringkas, padat, dan jelas (hindari pengulangan bertele-tele).`;
 
       const userPrompt = `Mata Kuliah: ${mkNama}
 CPL yang dibebankan:
