@@ -434,45 +434,95 @@ ${cpmkText}
 Sub-CPMK:
 ${subcpmkText}`;
 
-      try {
-        const response = await fetch(apiUrl, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${apiKey}`
-          },
-          body: JSON.stringify(useProxy ? {
+      const fallbackModels = [apiModel, "gpt-6.1-sol", "gpt-6-sol"]
+        .filter((m, idx, arr) => m && arr.indexOf(m) === idx);
+
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+      async function callModelWithRetry(modelName) {
+        const maxRetries = 3;
+        for (let attempt = 0; attempt <= maxRetries; attempt++) {
+          const payload = useProxy ? {
             targetUrl: buildChatCompletionsUrl(rawUrl),
             apiKey,
-            model: apiModel,
+            model: modelName,
             temperature: 0.4,
             messages: [
               { role: "system", content: systemPrompt },
               { role: "user", content: userPrompt }
             ]
           } : {
-            model: apiModel,
+            model: modelName,
             temperature: 0.4,
             messages: [
               { role: "system", content: systemPrompt },
               { role: "user", content: userPrompt }
             ]
-          })
-        });
+          };
 
-        if (!response.ok) {
+          const response = await fetch(apiUrl, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${apiKey}`
+            },
+            body: JSON.stringify(payload)
+          });
+
+          if (response.ok) {
+            return await response.json();
+          }
+
           const errText = await response.text();
-          throw new Error(`HTTP ${response.status}: ${errText.slice(0, 200)}`);
+          const isRateLimit = response.status === 429 || /rate_limit|rate limit/i.test(errText);
+
+          if (isRateLimit && attempt < maxRetries) {
+            const waitSec = (attempt + 1) * 4;
+            setStatus(`Rate limit (429) pada ${modelName}. Mencoba ulang dalam ${waitSec} detik (${attempt + 1}/${maxRetries})...`, "text-amber-700 font-medium");
+            await sleep(waitSec * 1000);
+            continue;
+          }
+
+          const err = new Error(`HTTP ${response.status}: ${errText.slice(0, 200)}`);
+          err.status = response.status;
+          err.isRateLimit = isRateLimit;
+          throw err;
+        }
+      }
+
+      try {
+        let result = null;
+        let usedModel = apiModel;
+        let lastErr = null;
+
+        for (let i = 0; i < fallbackModels.length; i++) {
+          const candidateModel = fallbackModels[i];
+          setStatus(`Menghubungi ${apiUrl} (${candidateModel})...`, "text-emerald-700 font-medium");
+          try {
+            result = await callModelWithRetry(candidateModel);
+            usedModel = candidateModel;
+            break;
+          } catch (err) {
+            lastErr = err;
+            const hasNext = i < fallbackModels.length - 1;
+            if (err.isRateLimit && hasNext) {
+              setStatus(`Model ${candidateModel} kena rate limit (429), beralih ke ${fallbackModels[i + 1]}...`, "text-amber-700 font-medium");
+              await sleep(2000);
+              continue;
+            }
+            throw err;
+          }
         }
 
-        const result = await response.json();
+        if (!result && lastErr) throw lastErr;
+
         let rawContent = result.choices?.[0]?.message?.content || "";
         rawContent = rawContent.replace(/```json/gi, "").replace(/```/g, "").trim();
 
         generatedData = JSON.parse(rawContent);
         renderPreview(generatedData);
         document.getElementById("btn_download").disabled = false;
-        setStatus("RPS berhasil dibuat! Silakan cek pratinjau dan download Word.", "text-emerald-600 font-medium");
+        setStatus(`RPS berhasil dibuat menggunakan ${usedModel}! Silakan cek pratinjau dan download Word.`, "text-emerald-600 font-medium");
       } catch (err) {
         console.error(err);
         setStatus("Gagal generate RPS: " + err.message, "text-red-600");
