@@ -214,7 +214,7 @@
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Model</label>
-          <input id="api_model" type="text" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-600 outline-none text-xs" placeholder="gpt-4o-mini / claude-3-5-sonnet / gemini-2.5-flash" />
+          <input id="api_model" type="text" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-600 outline-none text-xs" placeholder="openai/gpt-4o-mini atau google/gemini-2.5-flash" />
         </div>
         <label class="flex items-center gap-2 text-xs text-slate-700 pt-1 cursor-pointer">
           <input id="api_use_proxy" type="checkbox" class="rounded border-slate-300 text-emerald-700 focus:ring-emerald-600" />
@@ -323,7 +323,7 @@
     function openSettingsModal() {
       document.getElementById("api_url").value = localStorage.getItem("rps_api_url") || "https://tokenizer.id/v1";
       document.getElementById("api_key").value = localStorage.getItem("rps_api_key") || "tz_H5SUkd2lmjHVCv93Pzq6yE2v08uhwufm";
-      document.getElementById("api_model").value = localStorage.getItem("rps_api_model") || "gpt-4o-mini";
+      document.getElementById("api_model").value = localStorage.getItem("rps_api_model") || "openai/gpt-4o-mini";
       document.getElementById("api_use_proxy").checked = localStorage.getItem("rps_use_proxy") === "true";
       document.getElementById("settings_modal").classList.remove("hidden");
       document.getElementById("settings_modal").classList.add("flex");
@@ -354,7 +354,8 @@
       const rawUrl = localStorage.getItem("rps_api_url") || "https://tokenizer.id/v1";
       const apiUrl = useProxy ? "/api/generate" : buildChatCompletionsUrl(rawUrl);
       const apiKey = localStorage.getItem("rps_api_key") || "tz_H5SUkd2lmjHVCv93Pzq6yE2v08uhwufm";
-      const apiModel = localStorage.getItem("rps_api_model") || "gpt-4o-mini";
+      let apiModel = (localStorage.getItem("rps_api_model") || "openai/gpt-4o-mini").trim();
+      if (apiModel === "gpt-4o-mini") apiModel = "openai/gpt-4o-mini";
 
       if (!apiKey) {
         openSettingsModal();
