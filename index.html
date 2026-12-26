@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RPS Generator - AI Powered</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Library untuk export Word -->
+    <script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
+    <script src="https://unpkg.com/file-saver@2.0.5/dist/FileSaver.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎓 RPS Generator</h1>
+            <p class="subtitle">Generate Rencana Pembelajaran Semester dengan AI via tokenizer.id</p>
+        </header>
+
+        <!-- Section API Key -->
+        <section class="card">
+            <h2>🔑 Konfigurasi API</h2>
+            <div class="form-group">
+                <label for="apiKey">API Key Tokenizer.id</label>
+                <input type="password" id="apiKey" placeholder="Masukkan API Key Anda">
+                <small>Key disimpan lokal di browser Anda (localStorage)</small>
+            </div>
+            <div class="form-group">
+                <label for="model">Model AI</label>
+                <select id="model">
+                    <option value="gpt-4o-mini">gpt-4o-mini (Cepat & Murah)</option>
+                    <option value="gpt-4o">gpt-4o (Kualitas Tinggi)</option>
+                    <option value="claude-3-5-sonnet">claude-3-5-sonnet</option>
+                    <option value="llama-3.1-70b">llama-3.1-70b</option>
+                </select>
+            </div>
+        </section>
+
+        <!-- Section Metadata -->
+        <section class="card">
+            <h2>📋 Identitas Mata Kuliah</h2>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label for="namaMK">Nama Mata Kuliah</label>
+                    <input type="text" id="namaMK" placeholder="Contoh: UI & UX">
+                </div>
+                <div class="form-group">
+                    <label for="kodeMK">Kode Mata Kuliah</label>
+                    <input type="text" id="kodeMK" placeholder="Contoh: 38.2.07.06">
+                </div>
+                <div class="form-group">
+                    <label for="sks">Bobot SKS</label>
+                    <input type="number" id="sks" value="2" min="1" max="6">
+                </div>
+                <div class="form-group">
+                    <label for="semester">Semester</label>
+                    <input type="text" id="semester" placeholder="Contoh: III (Ganjil)">
+                </div>
+                <div class="form-group">
+                    <label for="prodi">Program Studi</label>
+                    <input type="text" id="prodi" placeholder="Contoh: Bisnis Digital">
+                </div>
+                <div class="form-group">
+                    <label for="dosen">Dosen Pengampu</label>
+                    <input type="text" id="dosen" placeholder="Contoh: Dr. Nama Dosen">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="deskripsi">Deskripsi Mata Kuliah</label>
+                <textarea id="deskripsi" rows="3" placeholder="Deskripsi singkat mata kuliah..."></textarea>
+            </div>
+        </section>
+
+        <!-- Section CPMK -->
+        <section class="card">
+            <h2>🎯 Capaian Pembelajaran Mata Kuliah (CPMK)</h2>
+            <div id="cpmkList"></div>
+            <button class="btn-add" onclick="addCPMK()">+ Tambah CPMK</button>
+        </section>
+
+        <!-- Section Sub-CPMK -->
+        <section class="card">
+            <h2>📌 Sub-CPMK (Kemampuan Akhir Tiap Tahapan Belajar)</h2>
+            <div id="subCpmkList"></div>
+            <button class="btn-add" onclick="addSubCPMK()">+ Tambah Sub-CPMK</button>
+        </section>
+
+        <!-- Action Buttons -->
+        <section class="card actions">
+            <button class="btn-primary" id="generateBtn" onclick="generateRPS()">
+                🚀 Generate RPS dengan AI
+            </button>
+            <button class="btn-secondary" id="downloadBtn" onclick="downloadWord()" disabled>
+                📥 Download Word (.docx)
+            </button>
+            <button class="btn-outline" onclick="loadSample()">
+                📝 Muat Contoh (UI & UX)
+            </button>
+        </section>
+
+        <!-- Status & Result -->
+        <div id="status" class="status"></div>
+
+        <section class="card" id="resultSection" style="display:none;">
+            <h2>📄 Preview RPS (16 Minggu)</h2>
+            <div class="table-wrapper">
+                <table id="rpsTable">
+                    <thead>
+                        <tr>
+                            <th>Mg</th>
+                            <th>Sub-CPMK</th>
+                            <th>Indikator</th>
+                            <th>Materi</th>
+                            <th>Metode</th>
+                            <th>Pengalaman Belajar</th>
+                            <th>Penilaian</th>
+                            <th>Ref</th>
+                            <th>Bobot</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rpsTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
