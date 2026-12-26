@@ -4,34 +4,28 @@ Aplikasi web untuk menghasilkan **Rencana Pembelajaran Semester (RPS)** secara o
 
 ## ✨ Fitur
 
-- 📝 Input CPMK & Sub-CPMK dinamis (tambah/hapus sesuai kebutuhan)
+- 📝 Input metadata lengkap (Universitas, Fakultas, Prodi, Dosen, dll)
+- 🎯 Input CPMK & Sub-CPMK dinamis
 - 🤖 Generate 16 minggu pembelajaran dengan AI (GPT-4, Claude, Llama)
 - 📊 Preview tabel RPS secara real-time
-- 📥 Export ke Microsoft Word (.docx)
-- 💾 API Key tersimpan lokal di browser (aman)
+- 📥 Export ke Microsoft Word (.docx) dengan format UIN Bukittinggi
+- 💾 API Key & Base URL tersimpan lokal di browser
+- 🔌 Test koneksi API sebelum generate
+- 🛡️ CORS Proxy untuk mengatasi error "Failed to fetch"
 - 📱 Responsif untuk mobile & desktop
 
 ## 🚀 Cara Menggunakan
 
 ### 1. Dapatkan API Key
-Daftar di [tokenizer.id](https://tokenizer.id/) dan buat API Key.
+1. Daftar di [tokenizer.id](https://tokenizer.id/)
+2. Top up saldo (mulai Rp10.000 via QRIS)
+3. Buat API Key di dashboard
 
-### 2. Deploy ke GitHub Pages
-1. Upload folder ini ke repository GitHub
-2. Buka **Settings → Pages**
-3. Pilih branch `main` dan folder `/root`
-4. Akses aplikasi di `https://username.github.io/nama-repo/`
+### 2. Jalankan Aplikasi
 
-### 3. Atau Jalankan Lokal
-Cukup buka file `index.html` di browser.
+**Opsi A: Jalankan Lokal (Recommended)**
+```bash
+# Di folder project, jalankan:
+python -m http.server 8000
 
-## 🛠️ Teknologi
-
-- HTML5, CSS3, JavaScript (Vanilla)
-- [docx.js](https://docx.js.org/) - Generate file Word
-- [FileSaver.js](https://github.com/eligrey/FileSaver.js/) - Download file
-- API tokenizer.id (OpenAI-compatible)
-
-## 📄 Lisensi
-
-MIT License - Bebas digunakan untuk keperluan akademik.
+# Lalu buka: http://localhost:8000

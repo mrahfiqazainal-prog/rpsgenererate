@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>RPS Generator - AI Powered</title>
     <link rel="stylesheet" href="style.css">
-    <!-- Library untuk export Word -->
     <script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
     <script src="https://unpkg.com/file-saver@2.0.5/dist/FileSaver.min.js"></script>
 </head>
@@ -19,26 +18,55 @@
         <!-- Section API Key -->
         <section class="card">
             <h2>🔑 Konfigurasi API</h2>
-            <div class="form-group">
-                <label for="apiKey">API Key Tokenizer.id</label>
-                <input type="password" id="apiKey" placeholder="Masukkan API Key Anda">
-                <small>Key disimpan lokal di browser Anda (localStorage)</small>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label for="apiKey">API Key Tokenizer.id</label>
+                    <input type="password" id="apiKey" placeholder="Masukkan API Key Anda">
+                    <small>Key disimpan lokal di browser (localStorage)</small>
+                </div>
+                <div class="form-group">
+                    <label for="model">Model AI</label>
+                    <select id="model">
+                        <option value="gpt-4o-mini">gpt-4o-mini (Cepat & Murah)</option>
+                        <option value="gpt-4o">gpt-4o (Kualitas Tinggi)</option>
+                        <option value="claude-3-5-sonnet">claude-3-5-sonnet</option>
+                        <option value="llama-3.1-70b-instruct">llama-3.1-70b-instruct</option>
+                    </select>
+                </div>
             </div>
             <div class="form-group">
-                <label for="model">Model AI</label>
-                <select id="model">
-                    <option value="gpt-4o-mini">gpt-4o-mini (Cepat & Murah)</option>
-                    <option value="gpt-4o">gpt-4o (Kualitas Tinggi)</option>
-                    <option value="claude-3-5-sonnet">claude-3-5-sonnet</option>
-                    <option value="llama-3.1-70b">llama-3.1-70b</option>
-                </select>
+                <label for="baseUrl">Base URL API</label>
+                <input type="text" id="baseUrl" value="https://api.tokenizer.id/v1" placeholder="https://api.tokenizer.id/v1">
+                <small>Cek di dashboard tokenizer.id untuk base URL terbaru</small>
             </div>
+            <div class="form-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="useProxy">
+                    <span>Gunakan CORS Proxy (aktifkan jika error "Failed to fetch")</span>
+                </label>
+                <small>Untuk testing saja. Jika deploy ke production, gunakan backend proxy sendiri.</small>
+            </div>
+            <button class="btn-outline" onclick="testConnection()" style="width: auto; padding: 10px 20px;">
+                🔌 Test Koneksi API
+            </button>
         </section>
 
         <!-- Section Metadata -->
         <section class="card">
             <h2>📋 Identitas Mata Kuliah</h2>
             <div class="grid-2">
+                <div class="form-group">
+                    <label for="universitas">Universitas</label>
+                    <input type="text" id="universitas" value="UNIVERSITAS ISLAM NEGERI SJECH M. DJAMIL DJAMBEK BUKITTINGGI">
+                </div>
+                <div class="form-group">
+                    <label for="fakultas">Fakultas</label>
+                    <input type="text" id="fakultas" value="FAKULTAS EKONOMI DAN BISNIS ISLAM">
+                </div>
+                <div class="form-group">
+                    <label for="prodi">Program Studi</label>
+                    <input type="text" id="prodi" value="BISNIS DIGITAL">
+                </div>
                 <div class="form-group">
                     <label for="namaMK">Nama Mata Kuliah</label>
                     <input type="text" id="namaMK" placeholder="Contoh: UI & UX">
@@ -48,7 +76,7 @@
                     <input type="text" id="kodeMK" placeholder="Contoh: 38.2.07.06">
                 </div>
                 <div class="form-group">
-                    <label for="sks">Bobot SKS</label>
+                    <label for="sks">Bobot (SKS)</label>
                     <input type="number" id="sks" value="2" min="1" max="6">
                 </div>
                 <div class="form-group">
@@ -56,14 +84,31 @@
                     <input type="text" id="semester" placeholder="Contoh: III (Ganjil)">
                 </div>
                 <div class="form-group">
-                    <label for="prodi">Program Studi</label>
-                    <input type="text" id="prodi" placeholder="Contoh: Bisnis Digital">
-                </div>
-                <div class="form-group">
-                    <label for="dosen">Dosen Pengampu</label>
-                    <input type="text" id="dosen" placeholder="Contoh: Dr. Nama Dosen">
+                    <label for="tanggal">Tanggal Penyusunan</label>
+                    <input type="date" id="tanggal">
                 </div>
             </div>
+
+            <h3 style="margin-top: 20px; color: #667eea;">Otorisasi</h3>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label for="dosenPengembang">Dosen Pengembang RPS</label>
+                    <input type="text" id="dosenPengembang" placeholder="Nama Dosen">
+                </div>
+                <div class="form-group">
+                    <label for="koordinator">Koordinator Rumpun Ilmu</label>
+                    <input type="text" id="koordinator" placeholder="Nama Koordinator">
+                </div>
+                <div class="form-group">
+                    <label for="gkm">Gugus Kendali Mutu</label>
+                    <input type="text" id="gkm" placeholder="Nama GKM">
+                </div>
+                <div class="form-group">
+                    <label for="kaprodi">Ketua Program Studi</label>
+                    <input type="text" id="kaprodi" placeholder="Nama Kaprodi">
+                </div>
+            </div>
+
             <div class="form-group">
                 <label for="deskripsi">Deskripsi Mata Kuliah</label>
                 <textarea id="deskripsi" rows="3" placeholder="Deskripsi singkat mata kuliah..."></textarea>
@@ -97,9 +142,10 @@
             </button>
         </section>
 
-        <!-- Status & Result -->
+        <!-- Status -->
         <div id="status" class="status"></div>
 
+        <!-- Result Preview -->
         <section class="card" id="resultSection" style="display:none;">
             <h2>📄 Preview RPS (16 Minggu)</h2>
             <div class="table-wrapper">
@@ -121,6 +167,10 @@
                 </table>
             </div>
         </section>
+
+        <footer>
+            <p>Dibuat dengan ❤️ untuk Dosen Indonesia | Powered by tokenizer.id</p>
+        </footer>
     </div>
 
     <script src="script.js"></script>
